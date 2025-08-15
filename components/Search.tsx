@@ -14,20 +14,13 @@ type SearchProps = {
 }
 
 const Search = ({name, onSearch = ()=>{}, delay = 300}: SearchProps) => {
-  const [text, setText] = useState("");
   const debounceSearch = useDebounce(onSearch, delay)
-
-  const handleChange = (e: Event) => {
-    if (e.target.value) {
-      
-      debounceSearch(e)
-    }
-  };
+  
   return (
     <>
       <div className="search">
         <Image src={search} alt="search" className="search__icon" />
-        <input type="text" placeholder="Search" onChange={handleChange} name={name}/>
+        <input type="text" placeholder="Search" onChange={debounceSearch} name={name}/>
       </div>
     </>
   );
