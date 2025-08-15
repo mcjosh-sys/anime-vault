@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 
-import Hero from "@/components/Hero";
 import Footer from "@/components/Footer";
+import Hero from "@/components/Hero";
 
+import QueryProvider from "@/providers/query-provider";
 import "./globals.css";
-import Search from "@/components/Search";
 
 const dmSans = DM_Sans({ subsets: ["latin"] });
 
@@ -22,11 +22,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={dmSans.className}>
-        <main className="max-w-7xl mx-auto bg-[#0F1117] relative">
-          <Hero />
-          {children}
-          <Footer />
-        </main>
+        <QueryProvider>
+          <main className="max-w-7xl mx-auto bg-[#0F1117] relative">
+            <Hero />
+            {children}
+            <Footer />
+          </main>
+        </QueryProvider>
       </body>
     </html>
   );

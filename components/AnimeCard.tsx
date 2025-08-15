@@ -1,5 +1,5 @@
+import { Anime } from "@/lib/types/shikimori";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import MotionDiv from "./MotionDiv";
 
 export interface AnimeProp {
@@ -15,29 +15,21 @@ export interface AnimeProp {
 }
 
 interface Prop {
-  anime: AnimeProp;
+  anime: Anime;
   index: number;
 }
 
 const variants = {
-  hidden: {opacity: 0},
-  visible: {opacity: 1}
-}
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+};
 
 function AnimeCard({ anime, index }: Prop) {
   //console.log({index})
   return (
-    <MotionDiv
-    variants={variants}
-    initial="hidden"
-    animate="visible"
-    transition={{
-      delay: index*0.25,
-      ease: "easeInOut",
-      duration: 0.5,
-    }}
-    viewport={{amount:0}}
-    className="max-w-sm rounded relative w-full">
+    <div
+      className="max-w-sm rounded relative w-full"
+    >
       <div className="relative w-full h-[37vh]">
         <Image
           src={`https://shikimori.one${anime.image.original}`}
@@ -82,7 +74,7 @@ function AnimeCard({ anime, index }: Prop) {
           </div>
         </div>
       </div>
-    </MotionDiv>
+    </div>
   );
 }
 

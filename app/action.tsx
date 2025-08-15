@@ -1,26 +1,42 @@
-"use server"
+"use server";
 
-import AnimeCard, { AnimeProp } from "@/components/AnimeCard"
+import AnimeCard from "@/components/AnimeCard";
+import { Anime, AnimeQuery } from "@/lib/types/shikimori";
+import { makeRequest } from "@/lib/utils";
 
-export const fetchAnime = async (page: number) => {
-    const res = await fetch(`https://shikimori.one/api/animes?page=${page}&limit=8&order=popularity`)
-    const data = await res.json()
+export async function fetchAnime({
+  limit = 8,
+  order = "ranked",
+  ...rest
+}: AnimeQuery) {
+  const searhParams = new URLSearchParams(
+    parseAnimeQuery({ ...rest, order, limit })
+  );
+  const url = new URL(
+    `https://shikimori.one/api/animes?${searhParams.toString()}`
+  );
+  // console.log(url.toString());
+  const { data } = await makeRequest<Anime[]>(url.toString());
 
+  // console.log(data);
 
-   // console.log(data)
-
-    return data?.map((item: AnimeProp, index: number) => (
-        <AnimeCard key={item.id} anime={item} index={index} />
-      ))
+  return data?.map((item: Anime, index: number) => (
+    <AnimeCard key={item.id} anime={item} index={index} />
+  ));
 }
-export const searchAnime = async (query: string) => {
-    const res = await fetch(`https://shikimori.one/api/animes?search=${query}&limit=8`)
-    const data = await res.json()
 
-
-   // console.log(data)
-
-    return data?.map((item: AnimeProp, index: number) => (
-        <AnimeCard key={item.id} anime={item} index={index} />
-      ))
+function parseAnimeQuery(query: AnimeQuery) {
+  return Object.fromEntries(
+    Object.entries(query)
+      .map(([key, value]) => {
+        if (key === "season") {
+          const [season, year] = value.split("_");
+          if (!year || isNaN(Number(year))) {
+            return [key, undefined];
+          }
+        }
+        return [key, value];
+      })
+      .filter(([_, value]) => !!value)
+  );
 }

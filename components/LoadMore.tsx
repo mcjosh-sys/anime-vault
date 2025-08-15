@@ -1,52 +1,36 @@
-"use client"
+"use client";
 import Image from "next/image";
 import { useEffect } from "react";
 //import { useInView } from "react-intersection-observer";
-import { useState, useRef } from "react";
 import { fetchAnime } from "@/app/action";
+import { useRef, useState } from "react";
+import useIntersectionObserver from "@/hooks/use-intersection-observer";
 
 let page = 2;
 
 export type AnimeCard = JSX.Element;
-type Prop = {
-  search: string
-}
 
-function LoadMore({search}:Prop) {
- // const {ref, inView} = useInView();
-  const targetRef = useRef(null)
-  const [intersecting, setIntersecting] = useState(false)
+function LoadMore() {
+  const {intersecting, targetRef} = useIntersectionObserver()
 
-  const [data, setData] = useState<AnimeCard[]>([])
+  const [data, setData] = useState<AnimeCard[]>([]);
 
-  useEffect(()=>{
-    const options = {
-      root: null,
-      rootMargin: '0px',
-      threshold: 0.5
-    }
-
-    const observer = new IntersectionObserver(([entry])=>{
-      setIntersecting(entry.isIntersecting)
-    },options)
-
-    if(targetRef.current){
-      observer.observe(targetRef.current)
-    }
-    if(intersecting){
-      fetchAnime(page).then(res=>setData([...data, ...res]))
+  useEffect(() => {
+    if (intersecting) {
+      fetchAnime({page}).then((res) => setData((prev) => [...prev, ...res]));
       page++;
     }
-
-    return ()=>observer.disconnect()
-  },[intersecting,data])
+  }, [intersecting]);
 
   return (
     <>
       <section className="grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-10">
         {data}
       </section>
-      <section className="flex justify-center items-center w-full" ref={targetRef}>
+      <section
+        className="flex justify-center items-center w-full"
+        ref={targetRef}
+      >
         <div>
           <Image
             src="./spinner.svg"
