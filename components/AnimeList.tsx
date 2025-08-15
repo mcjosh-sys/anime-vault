@@ -18,7 +18,7 @@ export interface Event {
 const AnimeList = () => {
   const { intersecting, targetRef } = useIntersectionObserver();
   const [filters, setFilters] = useState<AnimeQuery>({});
-  const { isFetchingNextPage, fetchNextPage, data } = useInfiniteQuery<
+  const { isFetchingNextPage, fetchNextPage, data, isPending } = useInfiniteQuery<
     AnimeCard[],
     Error
   >({
@@ -35,7 +35,6 @@ const AnimeList = () => {
   });
 
   useEffect(() => {
-    // console.log({ intersecting });
     if (intersecting) {
       fetchNextPage();
     }
@@ -58,7 +57,7 @@ const AnimeList = () => {
         {data?.pages?.flat()}
       </section>
       <section ref={targetRef} className="w-full h-4" />{" "}
-      {isFetchingNextPage && (
+      {(isFetchingNextPage || isPending) && (
         <div className="flex justify-center items-center w-full mt-4">
           <Image
             src="./spinner.svg"

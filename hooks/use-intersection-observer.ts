@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface UseIntersectionObserverProps extends IntersectionObserverInit {
-  rootMargin?: `${number}${"px" | "em" | "rem" | "%"}`;
+  rootMargin?: string;
 }
 
 const useIntersectionObserver = ({
@@ -10,41 +10,58 @@ const useIntersectionObserver = ({
   rootMargin = "0px",
 }: UseIntersectionObserverProps = {}) => {
   const [intersecting, setIntersecting] = useState<boolean>(false);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
   const observer = useRef<IntersectionObserver | null>(null);
-  const lastNode = useRef<HTMLElement | null>(null);
 
-  const refCallback: React.RefCallback<HTMLElement> = (node) => {
-    if (lastNode.current === node) return;
+  const isSupported =
+    typeof window !== "undefined" && "IntersectionObserver" in window;
 
-    observer.current?.disconnect();
-    lastNode.current = node;
-
-    if (node) {
-      observer.current = new IntersectionObserver(
-        ([entry]) => {
-          setIntersecting(entry.isIntersecting);
-        },
-        { root, rootMargin, threshold }
-      );
-      if (node.getBoundingClientRect().top < window.innerHeight) {
-        setIntersecting(true);
-      }
-      observer.current.observe(node);
-    }
-  };
+  const targetRef: React.RefCallback<HTMLElement | null> = useCallback(
+    (node) => {
+      setTarget(node);
+    },
+    []
+  );
 
   useEffect(() => {
-    // console.log(intersecting);
-    return () => {
-      observer.current?.disconnect();
-    };
-  }, [intersecting]);
+    if (!isSupported) {
+      setIntersecting(false);
+      return;
+    }
 
-  return {
-    intersecting,
-    entry: intersecting,
-    targetRef: refCallback,
-  };
+    if (!target) {
+      setIntersecting(false);
+      return;
+    }
+
+    let cancelled = false;
+    observer.current = new IntersectionObserver(
+      ([entry]) => {
+        if (!cancelled) setIntersecting(entry.isIntersecting);
+      },
+      { root, rootMargin, threshold }
+    );
+    
+
+    try {
+      if (
+        typeof window !== "undefined" &&
+        target.getBoundingClientRect().top < window.innerHeight
+      ) {
+        if (!cancelled) setIntersecting(true);
+      }
+    } catch {}
+
+    observer.current.observe(target);
+
+    return () => {
+      cancelled = true;
+      observer.current?.disconnect();
+      observer.current = null;
+    };
+  }, [target, root, rootMargin, threshold, isSupported]);
+
+  return { intersecting, targetRef };
 };
 
 export default useIntersectionObserver;
